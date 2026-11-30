@@ -5,7 +5,7 @@ Elke 3 uur haalt een GitHub Action ([archiveer.yml](../.github/workflows/archive
 | Bestand | Inhoud | Bron |
 |---|---|---|
 | `tochten.csv` | Eigen waarnemingen per tocht (tijden lokaal) | handmatig |
-| `verwachtingen/JJJJ-MM.csv` | Verwachting bij de Schulpengat verkenner voor de komende 48 uur, per run: wind, stoten, golven, stroming, waterstand | Open-Meteo |
+| `verwachtingen/JJJJ-MM.csv` | Verwachting bij de Schulpengat verkenner voor de komende 48 uur, per run: wind, stoten, golven, stroming, waterstand, plus wind volgens GFS (het model van Windfinder Texel) ter vergelijking | Open-Meteo |
 | `metingen/JJJJ-MM.csv` | Metingen per half uur | Rijkswaterstaat |
 | `getij.json` | Astronomisch getij Den Helder: HW/LW van gisteren t/m +7 dagen | Rijkswaterstaat |
 

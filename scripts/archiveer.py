@@ -6,7 +6,7 @@ Draait periodiek via GitHub Actions (.github/workflows/archiveer.yml). Alleen st
 Uitvoer (alle tijden in UTC):
   data/metingen/JJJJ-MM.csv      tijd_utc,locatie,grootheid,hoedanigheid,eenheid,waarde
   data/getij.json               astronomisch getij Den Helder (HW/LW, -1 t/m +7 dagen)
-  data/verwachtingen/JJJJ-MM.csv run_utc,tijd_utc,wind_kn,wind_richting,windstoot_kn,golf_m,golf_richting,golf_periode_s,stroom_kmh,stroom_richting,waterstand_m
+  data/verwachtingen/JJJJ-MM.csv run_utc,tijd_utc,wind_kn,wind_richting,windstoot_kn,golf_m,golf_richting,golf_periode_s,stroom_kmh,stroom_richting,waterstand_m,gfs_wind_kn,gfs_wind_richting,gfs_windstoot_kn
 """
 import csv
 import json
@@ -138,13 +138,15 @@ def haal_verwachting(nu):
     lat, lon = VERKENNER
     wind = http_json(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
                      f"&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn{q}")["hourly"]
+    gfs = http_json(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+                    f"&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&models=gfs_seamless{q}")["hourly"]
     zee = http_json(f"https://marine-api.open-meteo.com/v1/marine?latitude={lat}&longitude={lon}"
                     f"&hourly=wave_height,wave_direction,wave_period,ocean_current_velocity,ocean_current_direction{q}")["hourly"]
     lat, lon = MARSDIEP
     getij = http_json(f"https://marine-api.open-meteo.com/v1/marine?latitude={lat}&longitude={lon}"
                       f"&hourly=sea_level_height_msl{q}")["hourly"]
     idx = lambda h: {t: i for i, t in enumerate(h["time"])}
-    zi, gi = idx(zee), idx(getij)
+    zi, gi, fi = idx(zee), idx(getij), idx(gfs)
     get = lambda h, ix, key, t: h[key][ix[t]] if t in ix else None
     run = iso_utc(nu.replace(minute=0, second=0, microsecond=0))
     rows = []
@@ -160,6 +162,9 @@ def haal_verwachting(nu):
             "golf_periode_s": get(zee, zi, "wave_period", t),
             "stroom_kmh": get(zee, zi, "ocean_current_velocity", t), "stroom_richting": get(zee, zi, "ocean_current_direction", t),
             "waterstand_m": get(getij, gi, "sea_level_height_msl", t),
+            # GFS (model van Windfinder Texel) ter vergelijking
+            "gfs_wind_kn": get(gfs, fi, "wind_speed_10m", t), "gfs_wind_richting": get(gfs, fi, "wind_direction_10m", t),
+            "gfs_windstoot_kn": get(gfs, fi, "wind_gusts_10m", t),
         })
     header = list(rows[0].keys()) if rows else []
     n = 0
