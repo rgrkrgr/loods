@@ -30,11 +30,11 @@ Gemeten tijden naast de verwachting (Open-Meteo, op het moment van varen) om de 
 
 **Aanpassingen ronde 2:** Oudeschild ↔ Den Helder 30 → 25 min, Den Helder ↔ Verkenner 35 → 40 min, extra stuk verkenner → schip geldt nu ook bij ophalen (meetpunt ligt vaak iets verder of meer de zee op). Voorspelling voor deze tocht: vertrek 17:45 (gemeten 17:40 incl. 5 min speling), verkenner 19:00 ✓, aankomst 20:10 (gemeten ±20:15).
 
-## 2026-11-28 (za-ochtend) – Ophalen
+## 2026-11-28 (za-nacht) – Ophalen
 
 - **Eigen oordeel:** normaal
-- **Gemeten:** 1 uur uitgetrokken van Oudeschild naar de Verkenner, 45 min was voldoende geweest.
+- **Gemeten:** vertrek Oudeschild 02:30. 1 uur uitgetrokken tot de Verkenner, 45 min was voldoende geweest. Overige tijden niet genoteerd.
 
-**Verwachting bij de verkenner (ochtend):** wind ZZO (140–150°), 15–20 kn (4–5 Bft), stoten 20–26 kn. Golven 0,4–0,5 m uit ZO (aflandig, dus weinig zee).
+**Verwachting bij de verkenner (02–04 uur):** wind ZZO (147–153°), 17–18 kn (5 Bft), stoten 22–24 kn. Golven 0,35–0,4 m uit ZO (aflandig, dus weinig zee).
 
 **Wat het model voorspelde:** automatisch "normaal" ✓, Oudeschild → Verkenner 45 min ✓ (golven dwars, geen correctie). Geen aanpassingen nodig.
