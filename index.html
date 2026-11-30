@@ -46,12 +46,12 @@
 <body>
 <main>
   <h1>Loodstocht De Vrijheid</h1>
-  <p class="sub">Vertrek en aankomst Oudeschild · loods voor Tundraland / Tavastland</p>
+  <p class="sub">Vertrek en aankomst Oudeschild · loods voor <span class="ship">Tavastland</span></p>
 
   <div class="card">
     <div class="seg">
-      <button id="bBreng" class="on">Wegbrengen<br><small>Den Helder → schip</small></button>
-      <button id="bHaal">Ophalen<br><small>schip → Den Helder</small></button>
+      <button id="bBreng" class="on">Wegbrengen<br><small>Den Helder → <span class="ship">Tavastland</span></small></button>
+      <button id="bHaal">Ophalen<br><small><span class="ship">Tavastland</span> → Den Helder</small></button>
     </div>
     <div class="row">
       <label>Datum <input type="date" id="date"></label>
@@ -87,6 +87,10 @@
     <details>
       <summary>Instellingen vaartijden (aanpassen na je metingen)</summary>
       <p class="muted">Vaartijden bij <b>normale</b> omstandigheden, in minuten. Bij ander weer wordt de vaartijd vermenigvuldigd met de factor. Wordt in deze browser bewaard.</p>
+      <div class="settings">
+        <label for="ship" style="font-size:.9rem;color:var(--ink)">Schip</label>
+        <select id="ship" style="font-size:1rem;padding:5px"><option>Tavastland</option><option>Tundraland</option></select>
+      </div>
       <div class="settings" id="settings"></div>
       <p><button class="small" id="reset">Standaardwaarden terugzetten</button></p>
     </details>
@@ -429,6 +433,14 @@ $('date').onchange = () => loadWx();
 $('time').oninput = render;
 $('cond').onchange = render;
 buildSettings();
+// ---------- Schip ----------
+function setShip(name) {
+  localStorage.setItem('loods-schip', name);
+  $('ship').value = name;
+  document.querySelectorAll('.ship').forEach(el => el.textContent = name);
+}
+$('ship').onchange = e => setShip(e.target.value);
+setShip(localStorage.getItem('loods-schip') || 'Tavastland');
 setMode('breng');
 </script>
 </body>
