@@ -27,6 +27,11 @@
   tr.fixed td { background:#eaf3f9; }
   .alarm { display:flex; align-items:center; justify-content:space-between; background:var(--ink); color:#fff; border-radius:12px; padding:14px 16px; margin-bottom:14px; }
   .alarm .big { font-size:2.2rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .alarm { width:100%; border:0; font:inherit; text-align:left; cursor:pointer; }
+  .alarm:active { opacity:.85; }
+  .alarm .zet { display:inline-block; margin-top:6px; padding:3px 10px; border:1px solid rgba(255,255,255,.5); border-radius:99px; font-size:.85rem; }
+  .alarm.gezet { background:var(--ok); }
+  #alarmMsg { margin:-6px 0 14px; font-size:.9rem; }
   .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:.85rem; font-weight:600; color:#fff; }
   .c-mooi{background:var(--ok)} .c-normaal{background:var(--accent)} .c-slecht{background:var(--warn)} .c-zwaar{background:var(--bad)}
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
@@ -70,7 +75,8 @@
     </div>
   </div>
 
-  <div class="alarm"><div>Wekker zetten<br><small id="alarmNote"></small></div><div class="big" id="alarm">--:--</div></div>
+  <button class="alarm" id="alarmBtn"><div>Wekker<br><small id="alarmNote"></small><br><span class="zet" id="alarmZet">⏰ Wekker zetten</span></div><div class="big"><span id="alarmIcon"></span><span id="alarm">--:--</span></div></button>
+  <p id="alarmMsg" hidden></p>
 
   <div class="card">
     <h2>Schema <span id="condPill"></span></h2>
@@ -90,6 +96,8 @@
       <div class="settings">
         <label for="ship" style="font-size:.9rem;color:var(--ink)">Schip</label>
         <select id="ship" style="font-size:1rem;padding:5px"><option>Tavastland</option><option>Tundraland</option></select>
+        <label for="webhook" style="font-size:.9rem;color:var(--ink);grid-column:1/-1">MacroDroid webhook-URL (wordt alleen in deze browser bewaard)
+          <input id="webhook" type="url" placeholder="https://trigger.macrodroid.com/…/wekker" style="font-size:.9rem;padding:5px"></label>
       </div>
       <div class="settings" id="settings"></div>
       <p><button class="small" id="reset">Standaardwaarden terugzetten</button></p>
@@ -160,6 +168,7 @@ function bft(kn) {
 }
 
 let mode = 'breng';
+let huidigeWekker = null;
 let wxData = null;   // { times:[Date], wind, gust, wdir, wave, wper, cur, cdir }
 
 // ---------- Golven tegen / mee ----------
@@ -284,6 +293,8 @@ function render() {
     `<tr class="${fixed ? 'fixed' : ''}"><td>${n}${note ? `<br><span class="n">${note}</span>` : ''}</td><td class="t">${fmt(t)}</td></tr>`).join('');
   const alarm = addMin(sc.start, -S.alarm);
   $('alarm').textContent = fmt(alarm);
+  huidigeWekker = alarm;
+  toonWekkerStatus();
   $('alarmNote').textContent = `${S.alarm} min vóór vertrek Oudeschild (${fmt(sc.start)})`;
   const total = (sc.end - sc.start) / 60000;
   $('condPill').innerHTML = `<span class="pill c-${cond}">${COND[cond].name}${auto ? (st ? ' · auto' : ' · geen data') : ''}</span>`;
@@ -420,6 +431,51 @@ function setShip(name) {
 }
 $('ship').onchange = e => setShip(e.target.value);
 setShip(localStorage.getItem('loods-schip') || 'Tavastland');
+
+// ---------- Wekker via MacroDroid-webhook ----------
+const DAGEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+const dagTekst = d => `${DAGEN[d.getDay()]} ${d.getDate()}-${d.getMonth() + 1} ${fmt(d)}`;
+const wekkerSleutel = d => d.toISOString();
+function melding(tekst, fout) {
+  const m = $('alarmMsg');
+  m.hidden = !tekst; m.textContent = tekst || ''; m.className = fout ? 'warn' : 'muted';
+}
+function toonWekkerStatus() {
+  const gezet = huidigeWekker && localStorage.getItem('loods-wekker') === wekkerSleutel(huidigeWekker);
+  $('alarmBtn').classList.toggle('gezet', !!gezet);
+  $('alarmIcon').textContent = gezet ? '⏰ ' : '';
+  $('alarmZet').textContent = gezet ? '✓ Wekker gezet – tik om opnieuw te zetten' : '⏰ Wekker zetten';
+}
+$('webhook').value = localStorage.getItem('loods-webhook') || '';
+$('webhook').addEventListener('change', e => localStorage.setItem('loods-webhook', e.target.value.trim()));
+$('alarmBtn').onclick = async () => {
+  const url = localStorage.getItem('loods-webhook');
+  if (!url) {
+    melding('Vul eerst je MacroDroid webhook-URL in bij Instellingen.', true);
+    document.querySelector('details').open = true;
+    $('webhook').focus();
+    return;
+  }
+  const w = huidigeWekker, nu = new Date();
+  if (w <= nu) { melding('Deze wekkertijd is al voorbij.', true); return; }
+  // Android-wekkers kennen alleen een tijd: hij gaat af op de eerstvolgende keer dat het die tijd is.
+  if (w - nu > 24 * 3600e3 &&
+      !confirm(`Let op: je telefoon zet de wekker op de eerstvolgende ${fmt(w)}, dus niet pas op ${dagTekst(w)}.
+
+Zet hem liever de dag ervoor. Toch nu zetten?`)) return;
+  const params = new URLSearchParams({
+    uur: w.getHours(), minuut: w.getMinutes(), tijd: fmt(w),
+    label: `Loodstocht ${mode === 'breng' ? 'wegbrengen' : 'ophalen'} – vertrek ${$('alarmNote').textContent.match(/\((.*)\)/)?.[1] || ''}`,
+  });
+  try {
+    await fetch(url + (url.includes('?') ? '&' : '?') + params, { mode: 'no-cors' });
+    localStorage.setItem('loods-wekker', wekkerSleutel(w));
+    melding(`Verzonden naar je telefoon: wekker ${fmt(w)}. Controleer de eerste keren even in je klok-app.`);
+  } catch (e) {
+    melding('Kon de webhook niet bereiken. Controleer de URL en je internetverbinding.', true);
+  }
+  toonWekkerStatus();
+};
 setMode('breng');
 </script>
 </body>
