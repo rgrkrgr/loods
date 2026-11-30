@@ -1,12 +1,12 @@
 # Data voor het ijken van de loodstocht-tool
 
-Elke 3 uur haalt een GitHub Action ([archiveer.yml](../.github/workflows/archiveer.yml), script [archiveer.py](../scripts/archiveer.py)) de nieuwste data op. Alle tijden in de CSV-bestanden zijn in **UTC**; lokale tijd is UTC +1 in de winter en +2 in de zomer.
+Elke 3 uur haalt een GitHub Action ([archiveer.yml](../.github/workflows/archiveer.yml), script [archiveer.py](../scripts/archiveer.py)) de nieuwste data op. Alleen data van **woensdag t/m zaterdag** (lokale tijd) wordt bewaard. Alle tijden in de CSV-bestanden zijn in **UTC**; lokale tijd is UTC +1 in de winter en +2 in de zomer.
 
 | Bestand | Inhoud | Bron |
 |---|---|---|
 | `tochten.csv` | Eigen waarnemingen per tocht (tijden lokaal) | handmatig |
 | `verwachtingen/JJJJ-MM.csv` | Verwachting bij de Schulpengat verkenner voor de komende 48 uur, per run: wind, stoten, golven, stroming, waterstand | Open-Meteo |
-| `metingen/JJJJ-MM.csv` | Metingen elke 10 minuten | Rijkswaterstaat |
+| `metingen/JJJJ-MM.csv` | Metingen per half uur | Rijkswaterstaat |
 | `getij.json` | Astronomisch getij Den Helder: HW/LW van gisteren t/m +7 dagen | Rijkswaterstaat |
 
 **Meetpunten van Rijkswaterstaat**

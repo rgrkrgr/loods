@@ -1,5 +1,6 @@
 """Archiveert verwachtingen (Open-Meteo) en metingen (Rijkswaterstaat) voor het ijken van de loodstocht-tool.
 
+Bewaart alleen woensdag t/m zaterdag (lokale tijd), metingen per half uur.
 Draait periodiek via GitHub Actions (.github/workflows/archiveer.yml). Alleen standaardbibliotheek.
 
 Uitvoer (alle tijden in UTC):
@@ -16,6 +17,8 @@ from datetime import datetime, timedelta, timezone
 ROOT = os.path.join(os.path.dirname(__file__), "..", "data")
 RWS = "https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen"
 TERUG_UREN = 12  # overlap zodat een gemiste run niets kost
+VAARDAGEN = {2, 3, 4, 5}  # wo, do, vr, za (lokale tijd); andere dagen worden niet bewaard
+MINUTEN = {0, 30}         # metingen: alleen hele en halve uren bewaren
 
 # RWS-meetpunten rond de route
 METINGEN = {
@@ -41,7 +44,28 @@ def iso_utc(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def merge_csv(path, header, rows, key_cols):
+def lokaal(dt):
+    """UTC -> Nederlandse tijd (CET/CEST: zomertijd van laatste zondag maart tot laatste zondag oktober, 01:00 UTC)."""
+    def laatste_zondag(jaar, maand):
+        d = datetime(jaar, maand, 31, 1, tzinfo=timezone.utc)
+        return d - timedelta(days=(d.weekday() + 1) % 7)
+    zomer = laatste_zondag(dt.year, 3) <= dt < laatste_zondag(dt.year, 10)
+    return dt.astimezone(timezone(timedelta(hours=2 if zomer else 1)))
+
+
+def op_vaardag(tijd_utc):
+    return lokaal(datetime.fromisoformat(tijd_utc.replace("Z", "+00:00"))).weekday() in VAARDAGEN
+
+
+def bewaar_meting(r):
+    return op_vaardag(r["tijd_utc"]) and int(r["tijd_utc"][14:16]) in MINUTEN
+
+
+def bewaar_verwachting(r):
+    return op_vaardag(r["tijd_utc"])
+
+
+def merge_csv(path, header, rows, key_cols, bewaar=lambda r: True):
     """Voegt rijen toe aan een CSV en ontdubbelt op key_cols (nieuwe waarde wint)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     existing = {}
@@ -51,12 +75,16 @@ def merge_csv(path, header, rows, key_cols):
                 existing[tuple(r[k] for k in key_cols)] = r
     for r in rows:
         existing[tuple(str(r[k]) for k in key_cols)] = r
-    out = sorted(existing.values(), key=lambda r: tuple(str(r[k]) for k in key_cols))
+    out = sorted((r for r in existing.values() if bewaar(r)), key=lambda r: tuple(str(r[k]) for k in key_cols))
+    if not out:
+        if os.path.exists(path):
+            os.remove(path)
+        return 0
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=header)
         w.writeheader()
         w.writerows(out)
-    return len(rows)
+    return sum(1 for r in rows if bewaar(r))
 
 
 def per_maand(rows, tijdkolom):
@@ -101,7 +129,7 @@ def haal_metingen(nu, begin=None):
     header = ["tijd_utc", "locatie", "grootheid", "hoedanigheid", "eenheid", "waarde"]
     n = 0
     for maand, r in per_maand(rows, "tijd_utc").items():
-        n += merge_csv(os.path.join(ROOT, "metingen", f"{maand}.csv"), header, r, ["tijd_utc", "locatie", "grootheid", "hoedanigheid"])
+        n += merge_csv(os.path.join(ROOT, "metingen", f"{maand}.csv"), header, r, ["tijd_utc", "locatie", "grootheid", "hoedanigheid"], bewaar_meting)
     print(f"metingen: {n} waarden")
 
 
@@ -136,7 +164,7 @@ def haal_verwachting(nu):
     header = list(rows[0].keys()) if rows else []
     n = 0
     for maand, r in per_maand(rows, "run_utc").items():
-        n += merge_csv(os.path.join(ROOT, "verwachtingen", f"{maand}.csv"), header, r, ["run_utc", "tijd_utc"])
+        n += merge_csv(os.path.join(ROOT, "verwachtingen", f"{maand}.csv"), header, r, ["run_utc", "tijd_utc"], bewaar_verwachting)
     print(f"verwachting: {n} uren")
 
 
@@ -170,7 +198,13 @@ def haal_getij(nu):
     for e in extremen:
         del e["_t"]
     os.makedirs(ROOT, exist_ok=True)
-    with open(os.path.join(ROOT, "getij.json"), "w", encoding="utf-8") as f:
+    pad = os.path.join(ROOT, "getij.json")
+    if os.path.exists(pad):  # alleen herschrijven als er iets verandert (scheelt commits)
+        with open(pad, encoding="utf-8") as f:
+            if json.load(f).get("extremen") == extremen:
+                print("getij: ongewijzigd")
+                return
+    with open(pad, "w", encoding="utf-8") as f:
         json.dump({"bron": "RWS astronomisch getij Den Helder", "bijgewerkt_utc": iso_utc(nu), "extremen": extremen}, f, indent=1)
     print(f"getij: {len(extremen)} HW/LW")
 
