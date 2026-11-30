@@ -9485,3 +9485,15 @@ tijd_utc,locatie,grootheid,hoedanigheid,eenheid,waarde
 2026-11-30T14:00:00Z,denhelder.waddenzee.mondingnieuwehaven,STROOMSHD,NVT,m/s,0.537
 2026-11-30T14:00:00Z,denhelder.waddenzee.mondingnieuwehaven,Th0,F003-050,graad,292.0
 2026-11-30T14:00:00Z,denhoorntexel.waddenzee.gatvandestier,Hm0,F003-050,cm,18.0
+2026-11-30T14:00:00Z,denhoorntexel.waddenzee.gatvandestier,Th0,F003-050,graad,241.0
+2026-11-30T14:00:00Z,denhoorntexel.waddenzee.gatvandestier,Tm02,F003-050,s,3.4
+2026-11-30T14:00:00Z,texel.hors,WINDRTG,WARNDN,graad,188.8
+2026-11-30T14:00:00Z,texel.hors,WINDSHD,MSL,m/s,10.56
+2026-11-30T14:10:00Z,denhelder.marsdiep,WATHTE,NAP,cm,-43.0
+2026-11-30T14:10:00Z,denhelder.waddenzee.mondingnieuwehaven,Hm0,F003-050,cm,8.0
+2026-11-30T14:10:00Z,denhelder.waddenzee.mondingnieuwehaven,STROOMRTG,WARNDN,graad,279.4
+2026-11-30T14:10:00Z,denhelder.waddenzee.mondingnieuwehaven,STROOMSHD,NVT,m/s,0.524
+2026-11-30T14:10:00Z,denhelder.waddenzee.mondingnieuwehaven,Th0,F003-050,graad,287.0
+2026-11-30T14:10:00Z,denhoorntexel.waddenzee.gatvandestier,Hm0,F003-050,cm,19.0
+2026-11-30T14:10:00Z,denhoorntexel.waddenzee.gatvandestier,Th0,F003-050,graad,239.0
+2026-11-30T14:10:00Z,denhoorntexel.waddenzee.gatvandestier,Tm02,F003-050,s,3.5
