@@ -106,7 +106,7 @@
       <li><a href="https://nl.windfinder.com/weatherforecast/den_helder_marsdiep" target="_blank">Windfinder Marsdiep</a></li>
       <li><a href="https://www.knmi.nl/nederland-nu/maritiem/waarschuwingen-en-verwachtingen/kustwateren" target="_blank">KNMI kustverwachting</a></li>
     </ul>
-    <p class="muted">De automatische verwachting in deze tool komt van Open-Meteo (wind: weermodellen incl. KNMI; golven, stroming en waterstand: zeemodellen). Het astronomisch getij van RWS blijft leidend voor HW/LW-tijden.</p>
+    <p class="muted">De automatische verwachting in deze tool komt van Open-Meteo (wind: weermodellen incl. KNMI; golven en stroming: zeemodellen). De HW/LW-tijden komen van het astronomisch getij van RWS.</p>
   </div>
 </main>
 
@@ -114,7 +114,6 @@
 // ---------- Locaties ----------
 const LOC = {
   sgv: { lat: 52.885, lon: 4.615 },  // Schulpengat verkenner (ongeveer)
-  dh:  { lat: 52.975, lon: 4.760 },  // Marsdiep bij Den Helder (getij)
   dhh: { lat: 52.963, lon: 4.778 },  // haven Den Helder
   os:  { lat: 53.040, lon: 4.857 },  // haven Oudeschild
 };
@@ -161,7 +160,7 @@ function bft(kn) {
 }
 
 let mode = 'breng';
-let wxData = null;   // { times:[Date], wind, gust, wdir, wave, wper, cur, cdir, sea }
+let wxData = null;   // { times:[Date], wind, gust, wdir, wave, wper, cur, cdir }
 
 // ---------- Golven tegen / mee ----------
 // Hoe blootgesteld elk deel is aan de Noordzeegolven (1 = volledig, Marsdiep binnen is luwer)
@@ -260,33 +259,12 @@ function atDir(arr, t) { // dichtstbijzijnde uur voor richtingen
   return bd < 2 * 3600e3 ? best : null;
 }
 
-// HW/LW uit waterstandreeks (parabolische interpolatie rond extremen)
-function tideExtremes() {
-  if (!wxData || !wxData.sea.some(v => v != null)) return [];
-  const out = [], y = wxData.sea, t = wxData.times;
-  for (let i = 1; i < y.length - 1; i++) {
-    if (y[i - 1] == null || y[i] == null || y[i + 1] == null) continue;
-    const isMax = y[i] > y[i - 1] && y[i] >= y[i + 1], isMin = y[i] < y[i - 1] && y[i] <= y[i + 1];
-    if (!isMax && !isMin) continue;
-    const den = y[i - 1] - 2 * y[i] + y[i + 1];
-    const off = den !== 0 ? 0.5 * (y[i - 1] - y[i + 1]) / den : 0;
-    out.push({ type: isMax ? 'HW' : 'LW', time: new Date(t[i].getTime() + off * 3600e3), h: y[i] - 0.25 * (y[i - 1] - y[i + 1]) * off });
-  }
-  // ruis wegfilteren: kleine bulten (<30 cm) en dubbele toppen samenvoegen
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (let i = 0; i < out.length - 1; i++) {
-      const a = out[i], b = out[i + 1];
-      if (a.type === b.type) {
-        const keepA = a.type === 'HW' ? a.h >= b.h : a.h <= b.h;
-        out.splice(keepA ? i + 1 : i, 1); changed = true; break;
-      }
-      if (Math.abs(a.h - b.h) < 0.3) { out.splice(i, 2); changed = true; break; }
-    }
-  }
-  return out;
-}
+// HW/LW: astronomisch getij Den Helder van RWS, elke 3 uur bijgewerkt door het archief (data/getij.json)
+let getij = [];
+fetch('data/getij.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+  getij = d.extremen.map(x => ({ type: x.type, time: new Date(x.tijd_utc), h: x.cm_nap }));
+  render();
+}).catch(() => {});
 
 // ---------- Render ----------
 function render() {
@@ -350,18 +328,21 @@ function renderWx(sc, st) {
   }
 
   // getij
-  const ex = tideExtremes();
-  if (ex.length) {
+  const ex = getij;
+  const RWS_GETIJ = '<a href="https://waterinfo.rws.nl/publiek/astronomische-getij/denhelder.marsdiep/details" target="_blank">RWS astronomisch getij</a>';
+  html += `<h2 style="margin-top:1em">Getij Den Helder</h2>`;
+  if (!ex.length || t < ex[0].time || t > ex[ex.length - 1].time) {
+    html += `<p class="muted" style="margin-top:0">Getij voor deze datum nog niet beschikbaar, zie ${RWS_GETIJ}.</p>`;
+  } else {
     const s = sc.start.getTime() - 8 * 3600e3, e = sc.end.getTime() + 8 * 3600e3;
     const near = ex.filter(x => x.time >= s && x.time <= e);
     const prev = [...ex].reverse().find(x => x.time <= t);
     const next = ex.find(x => x.time > t);
     let state = '';
     if (prev && next) state = prev.type === 'LW' ? `<b>opkomend water (vloed)</b> – HW om ${fmt(next.time)}` : `<b>afgaand water (eb)</b> – LW om ${fmt(next.time)}`;
-    html += `<h2 style="margin-top:1em">Getij Den Helder</h2>`;
     if (state) html += `<p style="margin-top:0">Bij de verkenner: ${state}.</p>`;
-    html += `<p class="muted">${near.map(x => `${x.type} ${fmt(x.time)} (${x.h >= 0 ? '+' : ''}${Math.round(x.h * 100)} cm)`).join(' · ')}</p>`;
-    html += `<p class="muted">Getijtijden uit zeemodel, kunnen 10–30 min afwijken. Controleer bij <a href="https://waterinfo.rws.nl/publiek/astronomische-getij/denhelder.marsdiep/details" target="_blank">RWS astronomisch getij</a>.</p>`;
+    html += `<p class="muted">${near.map(x => `${x.type} ${fmt(x.time)} (${x.h >= 0 ? '+' : ''}${Math.round(x.h)} cm NAP)`).join(' · ')}</p>`;
+    html += `<p class="muted">Bron: ${RWS_GETIJ}. Bij harde wind kan de werkelijke waterstand afwijken (opwaaiing).</p>`;
   }
   html += `<p class="muted">Verwachting opgehaald ${fmt(wxData.fetched)}. <button class="small" onclick="loadWx(true)">Vernieuwen</button></p>`;
   $('wx').innerHTML = html;
@@ -377,10 +358,9 @@ async function loadWx(force) {
   $('wx').textContent = 'Verwachting laden…';
   const q = (base, loc, params) => `${base}?latitude=${loc.lat}&longitude=${loc.lon}&${params}&timezone=Europe%2FAmsterdam&start_date=${start}&end_date=${end}`;
   try {
-    const [w, m, tide] = await Promise.all([
+    const [w, m] = await Promise.all([
       fetch(q('https://api.open-meteo.com/v1/forecast', LOC.sgv, 'hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn')).then(r => r.json()),
       fetch(q('https://marine-api.open-meteo.com/v1/marine', LOC.sgv, 'hourly=wave_height,wave_period,wave_direction,ocean_current_velocity,ocean_current_direction')).then(r => r.json()),
-      fetch(q('https://marine-api.open-meteo.com/v1/marine', LOC.dh, 'hourly=sea_level_height_msl')).then(r => r.json()),
     ]);
     if (w.error || m.error) throw new Error(w.reason || m.reason);
     const times = w.hourly.time.map(s => new Date(s));
@@ -395,10 +375,9 @@ async function loadWx(force) {
       wave: align(m, 'wave_height'), wper: align(m, 'wave_period'), wdirWave: align(m, 'wave_direction'),
       cur: align(m, 'ocean_current_velocity').map(v => v == null ? null : v / 3.6), // km/h -> m/s
       cdir: align(m, 'ocean_current_direction'),
-      sea: align(tide, 'sea_level_height_msl'),
     };
   } catch (e) {
-    wxData = { error: 'Kon verwachting niet ophalen (' + e.message + '). Kies de omstandigheden handmatig.', times: [], wind: [], gust: [], wave: [], sea: [] };
+    wxData = { error: 'Kon verwachting niet ophalen (' + e.message + '). Kies de omstandigheden handmatig.', times: [], wind: [], gust: [], wave: [] };
   }
   render();
 }
