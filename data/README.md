@@ -13,7 +13,7 @@ Elke 3 uur haalt een GitHub Action ([archiveer.yml](../.github/workflows/archive
 
 | Locatie | Wat |
 |---|---|
-| `texel.hors` | wind (snelheid in m/s, richting) |
+| `texel.hors` | wind (snelheid in m/s, richting); meetpunt staat op de zuidpunt van Texel in open vlakte, dus redelijk representatief voor Marsdiep/Schulpengat |
 | `denhoorntexel.waddenzee.gatvandestier` | golven Texelstroom (Hm0 in cm, richting Th0, periode Tm02) |
 | `denhelder.waddenzee.mondingnieuwehaven` | golven en stroming in het Marsdiep bij de haven van Den Helder |
 | `denhelder.marsdiep` | gemeten waterstand (cm NAP) |
