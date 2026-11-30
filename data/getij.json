@@ -1,0 +1,151 @@
+{
+ "bron": "RWS astronomisch getij Den Helder",
+ "bijgewerkt_utc": "2026-11-30T14:17:39Z",
+ "extremen": [
+  {
+   "type": "HW",
+   "tijd_utc": "2026-11-29T22:00:00Z",
+   "cm_nap": 89.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-11-30T04:50:00Z",
+   "cm_nap": -71.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-11-30T10:20:00Z",
+   "cm_nap": 37.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-11-30T16:30:00Z",
+   "cm_nap": -65.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-11-30T23:10:00Z",
+   "cm_nap": 90.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-01T05:40:00Z",
+   "cm_nap": -65.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-01T11:20:00Z",
+   "cm_nap": 33.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-01T17:20:00Z",
+   "cm_nap": -64.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-01T23:50:00Z",
+   "cm_nap": 88.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-02T06:30:00Z",
+   "cm_nap": -61.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-02T12:30:00Z",
+   "cm_nap": 32.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-02T18:10:00Z",
+   "cm_nap": -63.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-03T01:00:00Z",
+   "cm_nap": 86.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-03T07:30:00Z",
+   "cm_nap": -59.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-03T13:20:00Z",
+   "cm_nap": 33.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-03T19:10:00Z",
+   "cm_nap": -62.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-04T01:50:00Z",
+   "cm_nap": 82.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-04T08:30:00Z",
+   "cm_nap": -59.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-04T14:40:00Z",
+   "cm_nap": 38.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-04T20:20:00Z",
+   "cm_nap": -62.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-05T02:50:00Z",
+   "cm_nap": 79.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-05T09:30:00Z",
+   "cm_nap": -60.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-05T15:20:00Z",
+   "cm_nap": 44.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-05T21:40:00Z",
+   "cm_nap": -64.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-06T03:50:00Z",
+   "cm_nap": 75.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-06T10:30:00Z",
+   "cm_nap": -62.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-06T15:40:00Z",
+   "cm_nap": 51.0
+  },
+  {
+   "type": "LW",
+   "tijd_utc": "2026-12-06T22:40:00Z",
+   "cm_nap": -65.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-07T05:00:00Z",
+   "cm_nap": 71.0
+  }
+ ]
+}
