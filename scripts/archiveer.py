@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "data")
 RWS = "https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen"
-TERUG_UREN = 12  # overlap zodat een gemiste run niets kost
+TERUG_UREN = 48  # ruime overlap: GitHub slaat geplande runs regelmatig over
 VAARDAGEN = {2, 3, 4, 5}  # wo, do, vr, za (lokale tijd); andere dagen worden niet bewaard
 MINUTEN = {0, 30}         # metingen: alleen hele en halve uren bewaren
 

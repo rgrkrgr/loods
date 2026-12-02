@@ -2,7 +2,7 @@ name: Archiveer weer- en meetdata
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # elke 3 uur (UTC); haalt telkens 12 uur terug op
+    - cron: "17,47 * * * *"   # elk half uur geprobeerd; GitHub slaat er veel over. Metingen: 48 uur terug
   workflow_dispatch:          # handmatig starten via tabblad Actions
 
 permissions:

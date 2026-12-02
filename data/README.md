@@ -1,6 +1,6 @@
 # Data voor het ijken van de loodstocht-tool
 
-Elke 3 uur haalt een GitHub Action ([archiveer.yml](../.github/workflows/archiveer.yml), script [archiveer.py](../scripts/archiveer.py)) de nieuwste data op. Alleen data van **woensdag t/m zaterdag** (lokale tijd) wordt bewaard. Alle tijden in de CSV-bestanden zijn in **UTC**; lokale tijd is UTC +1 in de winter en +2 in de zomer.
+Elk half uur (in de praktijk minder vaak, GitHub slaat geplande runs over) haalt een GitHub Action ([archiveer.yml](../.github/workflows/archiveer.yml), script [archiveer.py](../scripts/archiveer.py)) de nieuwste data op. Alleen data van **woensdag t/m zaterdag** (lokale tijd) wordt bewaard. Alle tijden in de CSV-bestanden zijn in **UTC**; lokale tijd is UTC +1 in de winter en +2 in de zomer.
 
 | Bestand | Inhoud | Bron |
 |---|---|---|

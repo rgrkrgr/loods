@@ -46,3 +46,29 @@ Gemeten tijden naast de verwachting (Open-Meteo, op het moment van varen) om de 
 **Gemeten door RWS (02:00–04:30 lokaal):** wind Texel Hors ZO (130–134°), 7–8 m/s = 14–16 kn (4 Bft); golven Texelstroom 0,11–0,14 m; **LW Den Helder 03:50** (−126 cm NAP).
 
 **Wat het model voorspelde:** automatisch "normaal" ✓, Oudeschild → Verkenner 45 min ✓ (golven dwars, geen correctie). Geen aanpassingen nodig.
+
+## 2026-12-02 (wo-avond) – Wegbrengen
+
+**Opgegeven tijd:** Den Helder 21:15, Verkenner 22:00
+
+| Moment | Gemeten | Tool zou zeggen* |
+|---|---|---|
+| Vertrek Oudeschild | 20:45 | 20:45 ✓ |
+| Den Helder | 21:15 (beetje speling) | 21:15 (opgegeven) |
+| Schulpengat verkenner | 22:00 | 22:00 ✓ |
+| Aankomst Oudeschild | ±22:50 | 22:55 (incl. 12 min naar schip) |
+
+\*Met de verwachting van 02:00 UTC die dag en de instellingen van dat moment; automatisch "normaal".
+
+- **Ervaring:** heen golven tegen richting Den Helder. Schulpengat te doen, maar met gepaste snelheid (±15 kn). Terug voor de zee uit met ±22 kn.
+- **Eigen oordeel:** nog niet opgegeven
+
+**Verwachting bij de verkenner (20–23 uur):** wind N–NNO 11–14 kn (4 Bft), stoten 15–20 kn. Golven 0,85–1,1 m uit WZW (240°, deining na de zuidwestenwind van overdag), periode 5 s. GFS: N 9–11 kn, stoten 14–17 kn.
+
+**Gemeten door RWS (20:30–23:00 lokaal):**
+- Wind Texel Hors: tot 21:00 ZZW 4 m/s, rond 21:00 bijna windstil (draaiing), daarna NNO 5,4–6,1 m/s = 11–12 kn (4 Bft)
+- Golven Gat van de Stier: 0,22–0,32 m uit WZW
+- Golven monding Nieuwe Haven: 0,05–0,11 m
+- Waterstand Den Helder: opkomend van −11 naar +72 cm NAP; vloedstroom in het Marsdiep naar het oosten, tot 1,1 m/s (±2 kn)
+
+**Conclusie:** de tool zat op enkele minuten na goed. De golfcorrectie deed zijn werk: Den Helder → Verkenner +9% (golven recht tegen), Verkenner → Oudeschild −7% (golven mee). Geen aanpassingen.
