@@ -61,7 +61,8 @@ Gemeten tijden naast de verwachting (Open-Meteo, op het moment van varen) om de 
 \*Met de verwachting van 02:00 UTC die dag en de instellingen van dat moment; automatisch "normaal".
 
 - **Ervaring:** heen golven tegen richting Den Helder. Schulpengat te doen, maar met gepaste snelheid (±15 kn). Terug voor de zee uit met ±22 kn.
-- **Eigen oordeel:** nog niet opgegeven
+- **Schip:** Tavastland, lag dicht bij de verkenner (extra stuk naar schip ±0 min)
+- **Eigen oordeel:** tussen normaal en slecht, vooral door de golven in het Schulpengat. Past bij de golfverwachting van 0,9–1,1 m, net onder de grens van 1,1 m waar de tool "slecht" kiest.
 
 **Verwachting bij de verkenner (20–23 uur):** wind N–NNO 11–14 kn (4 Bft), stoten 15–20 kn. Golven 0,85–1,1 m uit WZW (240°, deining na de zuidwestenwind van overdag), periode 5 s. GFS: N 9–11 kn, stoten 14–17 kn.
 
