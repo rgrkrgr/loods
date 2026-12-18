@@ -1,12 +1,7 @@
 {
  "bron": "RWS astronomisch getij Den Helder",
- "bijgewerkt_utc": "2026-12-18T08:50:55Z",
+ "bijgewerkt_utc": "2026-12-18T15:47:27Z",
  "extremen": [
-  {
-   "type": "LW",
-   "tijd_utc": "2026-12-17T17:00:00Z",
-   "cm_nap": -67.0
-  },
   {
    "type": "HW",
    "tijd_utc": "2026-12-17T23:20:00Z",
@@ -151,6 +146,11 @@
    "type": "LW",
    "tijd_utc": "2026-12-25T01:20:00Z",
    "cm_nap": -83.0
+  },
+  {
+   "type": "HW",
+   "tijd_utc": "2026-12-25T07:40:00Z",
+   "cm_nap": 61.0
   }
  ]
 }
